@@ -25,6 +25,20 @@
 use theme_boost_union\coursesettings;
 
 /**
+ * Get the options array for Yes / No select settings.
+ * Due to MDL-58376, we use binary select settings instead of checkbox settings throughout this theme.
+ * MDL-58376 was closed in Moodle core without a fix, so this approach has to stay.
+ *
+ * @return array The options array for Yes / No select settings.
+ */
+function theme_boost_union_get_yesno_options() {
+    return [
+        THEME_BOOST_UNION_SETTING_SELECT_YES => get_string('yes'),
+        THEME_BOOST_UNION_SETTING_SELECT_NO => get_string('no'),
+    ];
+}
+
+/**
  * Get all activity purposes which are supported by Boost Union.
  * This function is the single source of truth for the activity purposes which Boost Union offers in its settings and for which
  * it composes SCSS code.
@@ -442,10 +456,12 @@ function theme_boost_union_get_staticpage_link($page) {
  */
 function theme_boost_union_get_staticpage_pagetitle($page) {
     // Get the configured page title.
-    $pagetitleconfig = format_string(
-        get_config('theme_boost_union', $page . 'pagetitle'),
-        true,
-        ['context' => \context_system::instance()]
+    $pagetitleconfig = clean_string(
+        format_string(
+            get_config('theme_boost_union', $page . 'pagetitle'),
+            true,
+            ['context' => \context_system::instance()]
+        )
     );
 
     // If there is a string configured.
@@ -753,12 +769,15 @@ function theme_boost_union_get_loginbackgroundimage_files() {
         $fs = get_file_storage();
 
         // Get all files from filearea.
+        // The files are sorted by itemid, filepath and filename. As all files in this filearea share the same itemid,
+        // sorting by itemid alone would result in an undefined order which could differ between database queries
+        // and which would break the mapping between the image classes, the image files and the image texts.
         $files = $fs->get_area_files(
             $systemcontext->id,
             'theme_boost_union',
             'loginbackgroundimage',
             false,
-            'itemid',
+            'itemid, filepath, filename',
             false
         );
     }
@@ -962,14 +981,14 @@ function theme_boost_union_get_loginbackgroundimage_text() {
         $systemcontext = \context_system::instance();
 
         // Fetch only the single file record at position $number using the same ordering as
-        // theme_boost_union_get_loginbackgroundimage_files() (i.e., sorted by itemid).
+        // theme_boost_union_get_loginbackgroundimage_files() (i.e., sorted by itemid, filepath and filename).
         $sql = "SELECT f.filename
                   FROM {files} f
                  WHERE f.contextid = :contextid
                        AND f.component = :component
                        AND f.filearea = :filearea
                        AND f.filename != :dot
-                 ORDER BY f.itemid";
+                 ORDER BY f.itemid, f.filepath, f.filename";
         $params = [
             'contextid' => $systemcontext->id,
             'component' => 'theme_boost_union',
@@ -2174,9 +2193,12 @@ function theme_boost_union_get_scss_navbar($theme, $flavourid = null) {
             $navbartintsetting = get_config('theme_boost_union', 'brandcolor');
         }
         // If a color is now available (either tint or brand color), override the navbar background.
+        // The color is set into the --bu-navbar-bg custom property as well which the elements that have to match the
+        // navbar background (e.g. the expanded search form) consume in scss/boost_union/post.scss.
         if (!empty($navbartintsetting)) {
             $scss .= '.navbar.bg-primary {
-                background-color: ' . $navbartintsetting . ' !important;
+                --bu-navbar-bg: ' . $navbartintsetting . ';
+                background-color: var(--bu-navbar-bg) !important;
             }' . PHP_EOL;
         }
     }

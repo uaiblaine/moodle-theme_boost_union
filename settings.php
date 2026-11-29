@@ -174,17 +174,15 @@ if ($hassiteconfig || has_capability('theme/boost_union:configure', context_syst
         require_once($CFG->dirroot . '/course/lib.php');
 
         // Prepare options array for select settings.
-        // Due to MDL-58376, we will use binary select settings instead of checkbox settings throughout this theme.
-        $yesnooption = [THEME_BOOST_UNION_SETTING_SELECT_YES => get_string('yes'),
-                THEME_BOOST_UNION_SETTING_SELECT_NO => get_string('no'), ];
+        $yesnooption = theme_boost_union_get_yesno_options();
 
         // Prepare regular expression for checking if the value is a percent number (from 0% to 100%) or a pixel number
         // (with 3 or 4 digits) or a viewport width number (from 0 to 100).
-        $widthregex = '/^((\d{1,2}|100)%)|((\d{1,2}|100)vw)|(\d{3,4}px)$/';
+        $widthregex = '/^((\d{1,2}|100)%|(\d{1,2}|100)vw|\d{3,4}px)$/';
 
         // Prepare regular expression for checking if the value is a percent number (from 0% to 100%) or a pixel number
         // (with 2 or 3 digits) or a viewport width number (from 0 to 100). Additionally the field can be left blank.
-        $smallwidthoremptyregex = '/^((\d{1,2}|100)%)|((\d{1,2}|100)vw)|(\d{2,3}px)|(^(?!.*\S))$/';
+        $smallwidthoremptyregex = '/^((\d{1,2}|100)%|(\d{1,2}|100)vw|\d{2,3}px|\s*)$/';
 
         // Prepare login instruction position options.
         $logininstructionpositionoptions = [
@@ -942,7 +940,7 @@ if ($hassiteconfig || has_capability('theme/boost_union:configure', context_syst
                 get_string('modiconsfileshowto', 'theme_boost_union', null, true) . '<br /><br />' .
                 get_string('modiconsfilestech', 'theme_boost_union', null, true);
         // Use our enhanced implementation of admin_setting_configstoredfile to circumvent MDL-59082.
-        // This can be changed back to admin_setting_configstoredfile as soon as MDL-59082 is fixed.
+        // MDL-59082 was closed in Moodle core without a fix, so this implementation has to stay.
         $setting = new admin_setting_configstoredfilealwayscallback(
             $name,
             $title,
@@ -3893,7 +3891,7 @@ if ($hassiteconfig || has_capability('theme/boost_union:configure', context_syst
         $description .= '<br />';
         $description .= get_string('touchiconfilesios_note', 'theme_boost_union', null, true);
         // Use our enhanced implementation of admin_setting_configstoredfile to circumvent MDL-59082.
-        // This can be changed back to admin_setting_configstoredfile as soon as MDL-59082 is fixed.
+        // MDL-59082 was closed in Moodle core without a fix, so this implementation has to stay.
         $setting = new admin_setting_configstoredfilealwayscallback(
             $name,
             $title,
@@ -4093,7 +4091,21 @@ if ($hassiteconfig || has_capability('theme/boost_union:configure', context_syst
         $name = 'theme_boost_union/activitynavigation';
         $title = get_string('activitynavigationsetting', 'theme_boost_union', null, true);
         $description = get_string('activitynavigationsetting_desc', 'theme_boost_union', null, true);
-        $setting = new admin_setting_configselect($name, $title, $description, THEME_BOOST_UNION_SETTING_SELECT_NO, $yesnooption);
+        $activitynavigationoptions = [
+                THEME_BOOST_UNION_SETTING_ACTIVITYNAVIGATION_NOCHANGE =>
+                        get_string('nochange', 'theme_boost_union'),
+                THEME_BOOST_UNION_SETTING_ACTIVITYNAVIGATION_SHOW =>
+                        get_string('show', 'theme_boost_union'),
+                THEME_BOOST_UNION_SETTING_ACTIVITYNAVIGATION_HIDE =>
+                        get_string('hide', 'theme_boost_union'),
+        ];
+        $setting = new admin_setting_configselect(
+            $name,
+            $title,
+            $description,
+            THEME_BOOST_UNION_SETTING_ACTIVITYNAVIGATION_NOCHANGE,
+            $activitynavigationoptions
+        );
         $setting->set_updatedcallback('theme_reset_all_caches');
         $tab->add($setting);
 
@@ -4279,7 +4291,7 @@ if ($hassiteconfig || has_capability('theme/boost_union:configure', context_syst
         $title = get_string('blockregionoutsideleftwidth', 'theme_boost_union', null, true);
         $description = get_string('blockregionoutsideleftwidth_desc', 'theme_boost_union', null, true);
         $default = '300px';
-        $setting = new admin_setting_configtext($name, $title, $description, $default);
+        $setting = new admin_setting_configtext($name, $title, $description, $default, $widthregex, 6);
         $setting->set_updatedcallback('theme_reset_all_caches');
         $tab->add($setting);
 
@@ -4288,7 +4300,7 @@ if ($hassiteconfig || has_capability('theme/boost_union:configure', context_syst
         $title = get_string('blockregionoutsiderightwidth', 'theme_boost_union', null, true);
         $description = get_string('blockregionoutsiderightwidth_desc', 'theme_boost_union', null, true);
         $default = '300px';
-        $setting = new admin_setting_configtext($name, $title, $description, $default);
+        $setting = new admin_setting_configtext($name, $title, $description, $default, $widthregex, 6);
         $setting->set_updatedcallback('theme_reset_all_caches');
         $tab->add($setting);
 
@@ -4731,6 +4743,13 @@ if ($hassiteconfig || has_capability('theme/boost_union:configure', context_syst
             array_fill_keys(array_keys($footnotelayoutsoptions), 1),
             $footnotelayoutsoptions
         );
+        $tab->add($setting);
+
+        // Setting: Hide footnote when printing.
+        $name = 'theme_boost_union/footnotehideonprint';
+        $title = get_string('footnotehideonprint', 'theme_boost_union', null, true);
+        $description = get_string('footnotehideonprint_desc', 'theme_boost_union', null, true);
+        $setting = new admin_setting_configselect($name, $title, $description, THEME_BOOST_UNION_SETTING_SELECT_NO, $yesnooption);
         $tab->add($setting);
 
         // Heading: Footer.
@@ -5322,7 +5341,7 @@ if ($hassiteconfig || has_capability('theme/boost_union:configure', context_syst
             $name = 'theme_boost_union/infobanner' . $i . 'start';
             $title = get_string('infobannerstartsetting', 'theme_boost_union', ['no' => $i], true);
             $description = get_string('infobannerstartsetting_desc', 'theme_boost_union', ['no' => $i], true);
-            $setting = new admin_setting_configdatetime($name, $title, $description, '');
+            $setting = new admin_setting_configdatetime($name, $title, $description, 0);
             $tab->add($setting);
             $page->hide_if(
                 'theme_boost_union/infobanner' . $i . 'start',
@@ -5341,7 +5360,15 @@ if ($hassiteconfig || has_capability('theme/boost_union:configure', context_syst
             $name = 'theme_boost_union/infobanner' . $i . 'end';
             $title = get_string('infobannerendsetting', 'theme_boost_union', ['no' => $i], true);
             $description = get_string('infobannerendsetting_desc', 'theme_boost_union', ['no' => $i], true);
-            $setting = new admin_setting_configdatetime($name, $title, $description, '');
+            $setting = new admin_setting_configdatetime($name, $title, $description, 0);
+            $setting->set_not_before(
+                'infobanner' . $i . 'start',
+                get_string('infobannerendsetting_beforestart', 'theme_boost_union', ['no' => $i], true),
+                [
+                    'infobanner' . $i . 'enabled' => THEME_BOOST_UNION_SETTING_SELECT_YES,
+                    'infobanner' . $i . 'mode' => THEME_BOOST_UNION_SETTING_INFOBANNERMODE_TIMEBASED,
+                ]
+            );
             $tab->add($setting);
             $page->hide_if(
                 'theme_boost_union/infobanner' . $i . 'end',

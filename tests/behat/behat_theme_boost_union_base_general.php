@@ -452,10 +452,11 @@ class behat_theme_boost_union_base_general extends behat_base {
             )
         ";
         $positionviewport = $this->evaluate_script($posviewportjs);
+        // Allow some deviation of 50px of the scrolling position.
         if (
             $positionelement > $positionviewport + 50 ||
                 $positionelement < $positionviewport - 50
-        ) { // Allow some deviation of 50px of the scrolling position.
+        ) {
             throw new ExpectationException(
                 'The DOM element \'' . $selector . '\' is not a the top of the page',
                 $this->getSession()
@@ -713,6 +714,40 @@ class behat_theme_boost_union_base_general extends behat_base {
                 $selector2,
                 $type2
             ));
+        }
+    }
+
+    /**
+     * Checks if two DOM elements have the same position value.
+     *
+     * @Then DOM elements :arg1 and :arg2 should have the same :arg3 position value
+     * @param string $selector1
+     * @param string $selector2
+     * @param string $position
+     * @throws ExpectationException
+     */
+    public function dom_elements_should_have_same_position_value($selector1, $selector2, $position) {
+
+        $positions = ['top', 'right', 'bottom', 'left'];
+
+        if (!in_array($position, $positions)) {
+            throw new ExpectationException('The position \'' . $position . '\' is not valid.
+                Valid positions are: ' . implode(', ', $positions), $this->getSession());
+        }
+
+        $positionjs1 = "return document.querySelector('$selector1').getBoundingClientRect().$position";
+        $positionjs2 = "return document.querySelector('$selector2').getBoundingClientRect().$position";
+
+        $positionvalue1 = $this->evaluate_script($positionjs1);
+        $positionvalue2 = $this->evaluate_script($positionjs2);
+
+        if ($positionvalue1 != $positionvalue2) {
+            throw new ExpectationException(
+                'The \'' . $selector1 . '\' and \'' . $selector2 . '\'
+                DOM elements does not have the same \'' . $position . '\' position value.
+                \'' . $selector1 . '\' has \'' . $positionvalue1 . '\' and \'' . $selector2 . '\' has \'' . $positionvalue2 . '\'.',
+                $this->getSession()
+            );
         }
     }
 }

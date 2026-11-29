@@ -237,6 +237,11 @@ define('THEME_BOOST_UNION_SETTING_STARREDCOURSES_LINKTARGET_DASHBOARD', 'dashboa
 define('THEME_BOOST_UNION_SETTING_GUESTACCESSHINT_WITHOUTPASSWORD', 'withoutpassword');
 define('THEME_BOOST_UNION_SETTING_GUESTACCESSHINT_ALWAYS', 'always');
 
+// The values 'yes' and 'no' of the activity navigation setting are kept from the time when it was a yes/no setting.
+define('THEME_BOOST_UNION_SETTING_ACTIVITYNAVIGATION_SHOW', 'yes');
+define('THEME_BOOST_UNION_SETTING_ACTIVITYNAVIGATION_NOCHANGE', 'no');
+define('THEME_BOOST_UNION_SETTING_ACTIVITYNAVIGATION_HIDE', 'hide');
+
 define('THEME_BOOST_UNION_SETTING_COURSEPROGRESSSTYLE_PERCENTAGE', 'percentage');
 define('THEME_BOOST_UNION_SETTING_COURSEPROGRESSSTYLE_BAR', 'bar');
 
@@ -287,6 +292,26 @@ function theme_boost_union_is_active_theme(): bool {
 }
 
 /**
+ * Helper function to check if Boost Union or a child theme of Boost Union is the site theme.
+ * In contrast to theme_boost_union_is_active_theme(), this does not rely on $PAGE, as it is also needed on the CLI
+ * (e.g. when the Checks API is used by monitoring systems) where $PAGE is not set up and child themes would not be recognized.
+ *
+ * @return bool
+ */
+function theme_boost_union_is_site_theme(): bool {
+    global $CFG;
+
+    // If Boost Union is the site theme, we are done.
+    if ($CFG->theme === 'boost_union') {
+        return true;
+    }
+
+    // Otherwise, check if the site theme is a child theme of Boost Union.
+    $themeconfig = \core\output\theme_config::load($CFG->theme);
+    return in_array('boost_union', $themeconfig->parents);
+}
+
+/**
  * Helper function to check if a child theme of Boost Union (and _not_ Boost Union itself) is active.
  * This is needed at multiple locations to improve child theme support in Boost Union already.
  *
@@ -309,7 +334,7 @@ function theme_boost_union_is_active_childtheme(): bool {
  * @return string
  */
 function theme_boost_union_get_main_scss_content($theme) {
-    global $CFG, $DB;
+    global $CFG;
 
     // Require Boost Core library.
     require_once($CFG->dirroot . '/theme/boost/lib.php');
@@ -358,7 +383,7 @@ function theme_boost_union_get_main_scss_content($theme) {
     // But include the snippets only if the snippets table exists in the database.
     // It's ok to query the database here as this function is only called during a theme cache refresh
     // and not during each page load.
-    if ($DB->get_manager()->table_exists('theme_boost_union_snippets')) {
+    if (snippets::table_exists()) {
         $scss .= snippets::get_enabled_snippet_scss();
     }
 
@@ -974,17 +999,6 @@ function theme_boost_union_get_extra_scss($theme) {
 }
 
 /**
- * Get compiled css.
- *
- * @return string compiled css
- */
-function theme_boost_union_get_precompiled_css() {
-    global $CFG;
-    // Get the fallback CSS file from Boost Core as long as Boost Union does not use a fallback file of its own.
-    return file_get_contents($CFG->dirroot . '/theme/boost/style/moodle.css');
-}
-
-/**
  * Serves any files associated with the theme settings.
  *
  * @param stdClass $course
@@ -1035,6 +1049,9 @@ function theme_boost_union_pluginfile($course, $cm, $context, $filearea, $args, 
             send_file($candidate, $filename, $lifetime, 0, false, false, '', false, $options);
         }
 
+        // Unlock session during file serving (and before the image is possibly resized).
+        \core\session\manager::write_close();
+
         // Find the original file.
         $fs = get_file_storage();
         $filepath = "/{$context->id}/theme_boost_union/{$filearea}/0/{$filename}";
@@ -1073,6 +1090,9 @@ function theme_boost_union_pluginfile($course, $cm, $context, $filearea, $args, 
                 preg_match('/^tile\d+backgroundimage$/', $filearea) ||
                 preg_match('/^slide\d+backgroundimage$/', $filearea))
     ) {
+        // Unlock session during file serving.
+        \core\session\manager::write_close();
+
         $theme = \core\output\theme_config::load('boost_union');
         // By default, theme files must be cache-able by both browsers and proxies.
         if (!array_key_exists('cacheability', $options)) {
@@ -1082,6 +1102,17 @@ function theme_boost_union_pluginfile($course, $cm, $context, $filearea, $args, 
 
         // Serve course header image files from course context.
     } else if ($context->contextlevel == CONTEXT_COURSE && $filearea === 'courseheaderimage') {
+        // Check if the user is allowed to access the course.
+        // The course header is only shown on course pages which require access to the course anyway,
+        // thus the course header image must not be served to anybody else (regardless of the forcelogin setting).
+        // Do not set the wantsurl session variable for this file request.
+        // Otherwise, if require_login() decided to redirect the user (to the login page, for example), the user would
+        // be redirected to this image file afterwards instead of the page which he wanted to visit initially.
+        require_login($course, setwantsurltome: false);
+
+        // Unlock session during file serving.
+        \core\session\manager::write_close();
+
         // Get file storage.
         $fs = get_file_storage();
 
@@ -1172,6 +1203,9 @@ function theme_boost_union_pluginfile($course, $cm, $context, $filearea, $args, 
             send_file($candidate, $filename, $lifetime, 0, false, false, '', false, $serveoptions);
         }
 
+        // Unlock session during file serving (and before the image is possibly resized).
+        \core\session\manager::write_close();
+
         // Find the original file.
         $fs = get_file_storage();
         $filepath = "/{$context->id}/theme_boost_union/{$filearea}/{$itemid}/{$filename}";
@@ -1200,7 +1234,7 @@ function theme_boost_union_pluginfile($course, $cm, $context, $filearea, $args, 
         send_file($candidate, $filename, $lifetime, 0, false, false, '', false, $serveoptions);
 
         // Serve the files from the smart menu card images.
-    } else if (in_array($filearea, ['smartmenus_itemimage', 'snippets']) && $context->contextlevel === CONTEXT_SYSTEM) {
+    } else if ($filearea === 'smartmenus_itemimage' && $context->contextlevel === CONTEXT_SYSTEM) {
         // Get file storage.
         $fs = get_file_storage();
 

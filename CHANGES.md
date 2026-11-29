@@ -6,6 +6,77 @@ Changes
 
 ### Unreleased
 
+* 2026-11-29 - Bugfix: Smart menu items of type 'Dynamic courses' listed the site home course (named like the site) as a course if it matched the configured conditions (e.g. with the date range 'Present'), resolves #958
+
+### v5.2-r17
+
+* 2026-11-24 - Bugfix: Some smart menu item icons were shown way too big, resolves #938.
+* 2026-11-24 - Bugfix: The breadcrumb on the section page of an empty general section ended with the name of the first section after the general section (or did not contain any section at all) and the breadcrumb on the section page of a subsection did not end with the subsection due to a navigation glitch in Moodle core (MDL-90146), Boost Union works around this glitch now, resolves #704
+* 2026-11-24 - Bugfix: Breadcrumb items without a link were not removed from the breadcrumb as it is done in Boost core, resulting in orphaned items like 'Course administration' or 'Grade administration' on course subpages, resolves #704
+* 2026-11-24 - Bugfix: The last breadcrumb item on course subpages remained a link if the category breadcrumbs were enabled, now it is only kept as a link if it is a category item (on the course main page), resolves #704
+* 2026-11-24 - Improvement: Reduce the deviations of the breadcrumb code from Boost core by creating the category breadcrumb items as real breadcrumb nodes and reusing the Boost core helper functions, relates to #704
+* 2026-11-24 - Bugfix: Store the default of the info banner start and end time settings, as these settings were considered as new settings and their defaults were applied again on each and every upgrade otherwise. Unset start and end times are consistently stored as 0 now, resolves #1481.
+* 2026-11-24 - Improvement: Use the same tertiary navigation style in settings as activities (forum, feedback, lesson, assign, question bank) do.
+* 2026-11-22 - Improvement: Check the installed plugin version instead of asking the database manager if the smart menu and SCSS snippets tables exist already, as this triggered an additional database query on every page request on sites without smart menus, resolves #1492.
+* 2026-11-22 - Bugfix: Escape the SCSS code in the snippet details modal, as the author's email address in the header comment was interpreted as HTML and not shown otherwise. As a precaution, the snippet metadata on the SCSS snippets overview page and in the modal is escaped as well. Resolves #1491
+
+### v5.2-r16
+
+* 2026-11-20 - Tests: Verify the bottom alignment of the smart menu card title by comparing element positions instead of the computed style of the align-items property, as Chrome 158 reports this value as "flow-end" instead of "flex-end" and the Behat scenario failed on Github actions, resolves #1489.
+* 2026-11-20 - Cleanup: Remove the unused file serving of the 'snippets' file area from theme_boost_union_pluginfile(), as uploaded SCSS snippets are stored in and served from the 'uploadedsnippets' file area.
+* 2026-11-20 - Improvement: Unlock the session before serving the logo, favicon and other theme setting files as well as the flavour logo and favicon files, as parallel requests of the same user were blocked during the file serving otherwise.
+* 2026-11-20 - Cleanup: Remove the unused function coursesettings::get_course_filearea_names().
+* 2026-11-20 - Security: Only serve dedicated course header images to users who are allowed to access the particular course, as the images were served to everybody including non-logged-in users otherwise (missing authorization).
+* 2026-11-20 - Security: Only restore course-specific settings and the course header image from a course backup if the user who runs the restore has the capability to override these settings in the target course, as a user could set course-specific settings by restoring a course backup which he was not allowed to set in the course settings form otherwise.
+* 2026-11-20 - Security: Only restore and apply course-specific setting values which are an existing option of the particular setting and escape the course header height and image position in the course header templates, as a crafted course backup file could inject arbitrary HTML attributes into the course header otherwise (stored XSS).
+* 2026-11-19 - Security: Only accept referrers which are located on the Moodle site as redirect target of the accessibility support form, as the form redirected to external referrers after it was submitted or cancelled otherwise (open redirect).
+* 2026-11-19 - Improvement: Harden the evaluation of the cookie which preselects the organisation in the internal Shibboleth WAYF on the login page and add Behat tests for the organisation selector.
+* 2026-11-18 - Bugfix: Prevent that rendering the primary-drawer-mobile-child mustache template exceeds the allowed memory size, resolves #874
+
+### v5.2-r15
+
+* 2026-11-13 - Upstream change: Adopt changes from MDL-90110 to cache the editor content CSS in MUC when it is served by the flavours stylesheet script.\
+               Please note: This change raises the required Moodle core version to 5.2.5
+* 2026-11-12 - Bugfix: Declare and export the user preferences which are stored by the theme (dismissed info banners and the flags to purge the flavours and smart menus caches) in the privacy provider, as the privacy provider was declared as null provider and these preferences were neither listed in the privacy registry nor contained in user data exports, resolves #1475
+* 2026-11-07 - Improvement: Remove the flag to purge the smart menus cache instead of resetting it to an empty value and only if it is set, as a preference row was left behind for every user who had ever seen a smart menu otherwise; Existing reset flags are removed during the upgrade, relates to #1472
+* 2026-11-07 - Bugfix: Reset the flag to purge the flavours cache after the flavours cache has been purged, as the flag which is set when a user is added to or removed from a cohort which is used by a flavour was never reset and the flavours cache was purged on every page load for this user afterwards, existing flags are removed during the upgrade, resolves #1472
+
+### v5.2-r14
+
+* 2026-10-22 - Bugfix: Let a subsection follow the section appearance setting of the section in which it is placed, as the subsections in section 0 lost their collapse toggle if the sections ≥ 1 were shown without collapsing and the subsections were not collapsed by default if their section was configured to be collapsed by default, resolves #1454
+* 2026-10-22 - Bugfix: Show the login link button as light button on the colored navbar variants as it had the same background color as the navbar and was not recognisable as a button, resolves #1452
+* 2026-10-21 - Bugfix: Align the activity type icons in the course index vertically with the section titles if the completion info is shown at the end of the line or as icon color, as a leftover rule moved the section titles to the right which only fitted the former missing indentation of the activities, relates to #1449
+* 2026-10-21 - Bugfix: Keep the indentation of the activities and subsections in the course index if the activity type icons are shown in the course index as the hierarchy of sections, subsections and activities was not visible anymore, resolves #1449
+
+### v5.2-r13
+
+* 2026-10-15 - Tests: Use the plain textarea editor in the Behat scenario which verifies that flavour SCSS is applied immediately in theme designer mode, as the TinyMCE editor CSS compilation became very slow in Moodle 5.3 (MDL-68037) and made the scenario run into the pending JS timeout of Behat on Github actions, resolves #1443
+* 2026-10-15 - Bugfix: Show the expanded search form in the navbar in the configured navbar tint instead of the primary brand color, resolves #1441
+* 2026-10-14 - Tests: Remove the cache purging workaround from the info banner Behat tests as the underlying problem was a Moodle core bug (MDL-83757) which has been fixed in the meantime and all Boost Union stable releases require those Moodle core versions, resolves #734
+* 2026-10-14 - Improvement: Validate that the end time of a time-based info banner is not before its start time when the settings are saved, resolves #97
+* 2026-10-13 - Improvement: Rework the admin_setting_configdatetime class which is used for the info banner start and end time settings to use the mform date_time_selector widget from Moodle core instead of a custom implementation, resolves #97
+* 2026-10-13 - Bugfix: The header block region is not aligned properly if outside-left and outside-right have unequal widths, resolves #252
+* 2026-10-13 - Bugfix: Let clicks on the slider's caption box pass through to the linked background image as the caption box's paddings created an unclickable area on the image, resolves #1196
+* 2026-10-11 - Improvement: Remove the precompiled CSS callback which just returned Boost Core's fallback CSS file another time as Moodle core already adds this file from Boost's own callback in case of a SCSS compilation error, resolves #89
+* 2026-10-10 - Bugfix: Validate the block region width settings for the 'Outside (left)' and 'Outside (right)' regions as invalid values would break the SCSS compilation, resolves #1433
+* 2026-10-10 - Bugfix: Anchor the regular expressions which validate the width settings properly as they accepted values like '10%)' which would break the SCSS compilation, resolves #1433
+
+### v5.2-r12
+
+* 2026-10-08 - Bugfix: Fix the database default of the smart menu type field which was set to the card type instead of the list type, resolves #1431
+* 2026-10-08 - Tests: Set the theme preset directly instead of saving it in the settings form in the preset inheritance Behat test as the form validation might race with the following steps
+* 2026-10-07 - Bugfix: Correctly escape special characters in static page titles, resolves #1382
+* 2026-10-07 - Improvement: Add "Course URL" and "Page URL" as placeholder for smart menu items, resolves #1346
+* 2026-10-07 - Improvement: Allow placeholders in mailto links within the smart menu items, resolves #1346
+* 2026-10-07 - Improvement: Add a setting to hide the footnote when a page is printed, resolves #1381
+* 2026-10-07 - Improvement: Report the Boost Union recommendations check only as info instead of warning on the Checks API status page if Boost Union is not the active theme, resolves #1387
+* 2026-10-07 - Improvement: Add a 'Hide' option to the activity & section navigation elements setting to hide the activity navigation also in course formats which do not use the course index, and clarify the setting description, resolves #1403
+* 2026-10-06 - Tests: Stabilize the footer telemetry trace ID test which failed sporadically on Github actions, resolves #1423
+
+### v5.2-r11
+
+* 2026-10-05 - Tests: Fix stylelint issue for theme/boost_union/tests/fixtures/extscss-invalid.scss, resolves #695
+* 2026-10-05 - Bugfix: The login background images were fetched in an undefined order which could result in a mismatch between the displayed image and its image text and in a sporadically failing Behat test, resolves #950
 * 2026-10-05 - Tests: Stabilize the smart menu dynamic courses test which failed sporadically on Github actions, resolves #949
 * 2026-10-04 - Tests: Stabilize the flavour SCSS test in theme designer mode which failed sporadically on Github actions, resolves #1415
 * 2026-10-04 - Bugfix: ESLint error in drawers.mustache: Trailing spaces not allowed, resolves #1413

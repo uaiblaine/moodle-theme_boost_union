@@ -130,9 +130,10 @@
         color: #fff;
     }
 
-    /* Change the color of the login link in the navbar to white. */
+    /* Change the color of the login link in the navbar to white
+       (but not if the login link is shown as button, see the login button rules below). */
     .login,
-    .login a {
+    .login a:not(.btn) {
         color: $white;
     }
 
@@ -236,14 +237,16 @@
         background-color: white;
     }
 
-    /* Change the background color of the search panel in the navbar. */
+    /* Change the background color of the search panel in the navbar.
+       The --bu-navbar-bg custom property holds the navbar tint (see theme_boost_union_get_scss_navbar() in locallib.php),
+       the primary color is used as fallback if no tint is set. */
     #searchform-navbar {
-        background-color: $primary;
+        background-color: var(--bu-navbar-bg, #{$primary});
 
         /* Make sure that the search form input elements are colorized as well. */
         input,
         button {
-            background-color: $primary;
+            background-color: var(--bu-navbar-bg, #{$primary});
             border-color: $white;
             color: $white;
         }
@@ -307,9 +310,11 @@
         border-color: var(--bs-gray-500);
     }
 
-    /* Change the background color of the search panel in the navbar. */
+    /* Change the background color of the search panel in the navbar.
+       The --bu-navbar-bg custom property holds the navbar tint (see theme_boost_union_get_scss_navbar() in locallib.php),
+       the primary color is used as fallback if no tint is set. */
     #searchform-navbar {
-        background-color: $primary;
+        background-color: var(--bu-navbar-bg, #{$primary});
 
         /* Make sure that the search form input element have a real border, even if focused. */
         input:focus {
@@ -317,9 +322,10 @@
         }
     }
 
-    /* Change the color of the login link in the navbar to dark grey and to darker grey when hovered. */
+    /* Change the color of the login link in the navbar to dark grey and to darker grey when hovered
+       (but not if the login link is shown as button, see the login button rules below). */
     .login,
-    .login a {
+    .login a:not(.btn) {
         color: rgba($black, .6);
         &:hover {
             color: rgba($black, .9);
@@ -331,6 +337,13 @@
     .divider {
         border-left: 1px solid rgba($black, .6) !important; /* stylelint-disable-line declaration-no-important */
     }
+}
+
+/* Tweak the login button (if the login link is shown as button) in both primary color navbars.
+   The login button is a primary button and would have the same background color as the navbar otherwise.
+   Show it as light button instead, like the navigation items in the navbar when they are hovered. */
+.navbar.bg-primary .login .btn-primary {
+    @extend .btn-light;
 }
 
 /*=======================================
@@ -955,12 +968,6 @@ body.hascourseindexcmicons {
             .courseindex-cmicon-cpl-sol {
                 display: none;
             }
-
-            /* And move the section title in the course index slightly to the right to align it vertically with the
-               activity title (which is now slightly more right as well) again. */
-            .courseindex-chevron {
-                padding-right: 12px;
-            }
         }
     }
 
@@ -970,12 +977,6 @@ body.hascourseindexcmicons {
             /* Hide the completion widget at the beginning of the line. */
             .courseindex-cmicon-cpl-sol {
                 display: none;
-            }
-
-            /* And move the section title in the course index slightly to the right to align it vertically with the
-               activity title (which is now slightly more right as well) again. */
-            .courseindex-chevron {
-                padding-right: 12px;
             }
         }
     }
@@ -992,7 +993,8 @@ body.hascourseindexcmicons {
                 /* And move the activity icon slightly closer to the completion icon. */
                 min-width: 20px;
                 /* And move the completion icon (and thus the activity icon and title) slightly to the left to align the
-                   completion icon vertically with the section chevron and the activity icon with the section title.
+                   completion icon vertically with the title of the parent section and the activity icon with the title
+                   of a subsection on the same level.
                    The completion icon is centered within a box of $icon-width (see above) while the section chevron
                    is a FontAwesome glyph which is sized 1.25em at the course index icon font size of 10px and which is
                    aligned to the left edge of its box. We thus pull the completion icon by half of the difference. */
@@ -1034,9 +1036,13 @@ body.hascourseindexcmicons {
         }
 
         /* Gain back the vertical space which was given to the icon by reducing the vertical padding of each courseindex
-           element by 0.1rem. */
+           element by 0.1rem.
+           The left padding is deliberately left untouched as Moodle core uses it to indent the activities below their
+           section and the subsections and their activities below their parent section. */
         .courseindex-item {
-            padding: .45rem 0 .45rem .5rem;
+            padding-top: .45rem;
+            padding-bottom: .45rem;
+            padding-right: 0;
         }
 
         /* Overwrite activity type icon style for dimmed activities. */
@@ -1587,8 +1593,10 @@ body.theme-boost-union-commincourse {
 /* On even larger screens. */
 @include media-breakpoint-up(lg) {
     body.limitedwidth {
-        /* If any block region is enabled, handle the block region placement. */
-        #page.drawers .main-inner-wrapper {
+        /* If any block region is enabled, handle the block region placement
+           (for the main content as well as for the header region wrapper). */
+        #page.drawers .main-inner-wrapper,
+        #page.drawers .theme-block-region-header-wrapper {
             &.main-inner-outside-left-right,
             &.main-inner-outside-left,
             &.main-inner-outside-right {
@@ -1618,13 +1626,16 @@ body.theme-boost-union-commincourse {
             }
         }
 
-        /* And set the width and margin of the outside-left and right regions. */
-        #theme-block-region-outside-left {
+        /* And set the width and margin of the outside-left and right regions
+           (as well as of their spacers next to the header region). */
+        #theme-block-region-outside-left,
+        .theme-block-region-outside-left-spacer {
             margin-right: 1rem;
             margin-top: 1.5rem;
             width: $bu-blockregionoutsideleftwidth;
         }
-        #theme-block-region-outside-right {
+        #theme-block-region-outside-right,
+        .theme-block-region-outside-right-spacer {
             margin-left: 1rem;
             margin-top: 1.5rem;
             width: $bu-blockregionoutsiderightwidth;
@@ -1648,7 +1659,9 @@ body.theme-boost-union-commincourse {
         #page .main-inner-outside-left-right {
             /* Limit the maximum width of the left and right region blocks, so that enough space remains for the main content. */
             #theme-block-region-outside-left,
-            #theme-block-region-outside-right {
+            #theme-block-region-outside-right,
+            .theme-block-region-outside-left-spacer,
+            .theme-block-region-outside-right-spacer {
                 max-width: 200px;
             }
         }
@@ -1831,6 +1844,26 @@ body.limitedwidth .theme-block-region-footer-coursecontentwidth {
 }
 
 /* Block region: Header. */
+
+/* The header region is wrapped into an element (next to spacers for the outside-left and outside-right regions)
+   which inherits all styles of Boost core's main-inner element to be aligned with the main content.
+   We deliberately do not re-use the main-inner class itself in the DOM to not confuse any code which selects this class. */
+.theme-boost-union-header-main-inner {
+    @extend .main-inner;
+}
+/* Remove the spacing which Boost core gives the main-inner element.
+   The second selector is just needed to be more specific than the outside region rules for the main-inner element above. */
+#page.drawers .theme-block-region-header-wrapper .theme-boost-union-header-main-inner,
+body.limitedwidth #page.drawers .theme-block-region-header-wrapper .theme-boost-union-header-main-inner {
+    padding: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    /* Boost core also gives the main-inner element a white background (and rounded corners) to let the main content
+       stand out from a page background image or color. The header region, however, has always been placed directly
+       on the page background (just like the outside regions). Thus, remove the background again to avoid that the
+       header region is shown in a white box as soon as a page background is configured. */
+    background-color: transparent;
+}
 #theme-block-region-header {
     /* On larger screens. */
     @include media-breakpoint-up(md) {
@@ -1853,7 +1886,7 @@ body.limitedwidth .theme-block-region-footer-coursecontentwidth {
     margin-top: 1rem;
 }
 /* Remove margin-top again if this block region is already preceded by the outside-top region. */
-#theme-block-region-outside-top + #theme-block-region-header {
+#theme-block-region-outside-top + .theme-block-region-header-wrapper #theme-block-region-header {
     margin-top: 0;
 }
 
@@ -1912,17 +1945,28 @@ body.theme-boost-union-hidesectionzero {
 }
 
 /* If section 0 or sections ≥ 1 are configured to be shown without collapsing on the course main page
-   (and the corresponding body class was added by the theme's layout file). */
+   (and the corresponding body class was added by the theme's layout file).
+   Moodle core renders a subsection (delegated section) as its own section within its parent section and a
+   subsection follows the appearance setting of the section in which it is placed. Thus, the subsections within the
+   affected sections are covered by the following descendant rules as well, while the subsections themselves are
+   excluded from the sections ≥ 1 selector (as they would be matched by it even if they are placed in section 0). */
 body.theme-boost-union-sectionzeronotcollapsible li#section-0,
-body.theme-boost-union-sectiononeplusnotcollapsible li[id^="section-"]:not(#section-0) {
+body.theme-boost-union-sectiononeplusnotcollapsible li[id^="section-"]:not(#section-0):not(.delegated-section) {
     /* Hide the collapse / expand toggle of the affected section.
        (It is kept in the DOM on purpose so that the course format JS does not break, but visually hidden.) */
-    [data-for="sectiontoggler"] {
+    > .section-item > .course-section-header [data-for="sectiontoggler"] {
         display: none;
     }
 
-    /* Keep the content of the affected section always expanded, even if the 'Collapse all' control is used
-       (which would otherwise collapse it via the course format JS). */
+    /* Hide the collapse / expand toggle of the subsections within the affected section as well.
+       But keep the space of the toggle as Moodle core aligns the subsection title with the activities within the
+       subsection and the subsection title would be moved to the left otherwise. */
+    li.delegated-section > .section-item > .course-section-header [data-for="sectiontoggler"] {
+        visibility: hidden;
+    }
+
+    /* Keep the content of the affected section (and of its subsections) always expanded, even if the
+       'Collapse all' control is used (which would otherwise collapse it via the course format JS). */
     .course-content-item-content {
         display: block !important;  /* stylelint-disable-line declaration-no-important */
         height: auto !important; /* stylelint-disable-line declaration-no-important */
@@ -2304,6 +2348,21 @@ body.theme_boost-union-footerbuttonnone.jsenabled {
     .carousel-indicators {
         filter: drop-shadow(0 0 1px rgb(0, 0, 0));
     }
+
+    /* If the slide's background image is linked, let clicks on the caption box pass through to the linked image.
+       Otherwise, the caption box (including its paddings) would cover a part of the linked image and would
+       create an unclickable area there. Interactive elements within the caption remain clickable. */
+    .carousel-caption.slide-imagelinked {
+        pointer-events: none;
+
+        a,
+        button,
+        input,
+        select,
+        textarea {
+            pointer-events: auto;
+        }
+    }
 }
 
 /* Classes for the content style of slides. */
@@ -2367,6 +2426,16 @@ body.theme_boost-union-footerbuttonnone.jsenabled {
 
 /* Boost union header menu style when the smart menu is enabled */
 .theme-boost-union-smartmenu {
+    /* Moodle core adds the class 'iconsize-big' to all icons from its 'b/' icon set which can be picked as smart menu
+       item icons and renders them with 64px (see theme/boost/scss/moodle/icons.scss). Within the smart menu items,
+       regardless of their location (this includes the primary navigation drawer on small screens), and within the
+       submenu headers, which repeat the icon of the smart menu item, these icons are shrunk to the normal icon size. */
+    .boost-union-smartmenuitem i.icon.iconsize-big,
+    .carousel-navigation-link i.icon.iconsize-big {
+        width: auto;
+        height: auto;
+        font-size: $font-size-base;
+    }
     .navbar {
         &.fixed-top {
             /* Added height and background color for the top header,
@@ -2712,13 +2781,6 @@ body.theme_boost-union-footerbuttonnone.jsenabled {
                         next line*/
                         align-items: baseline;
                         white-space: normal;
-                        /* The icon width, height and font size is changed to normal size when the
-                        large size icon (class="iconsize-big") is used in the "i" tag */
-                        i.icon {
-                            width: auto;
-                            height: auto;
-                            font-size: 16px;
-                        }
                         /* The "Tick" icon removed when the menu link is clicked */
                         &:before {
                             display: none;
@@ -3117,13 +3179,6 @@ body.theme_boost-union-footerbuttonnone.jsenabled {
     /* Align the drawer content list group item in center*/
     .drawer-primary .drawercontent .list-group .list-group-item {
         align-items: center;
-        /* The icon width, height and font size is changed to normal size when
-        the large size icon (class="iconsize-big") is used in the "i" tag in the bottom menu */
-        i.icon {
-            width: auto;
-            height: auto;
-            font-size: 16px;
-        }
     }
     /* Drop down more menu carousel item */
     .theme-boost-union-smartmenu-carousel {

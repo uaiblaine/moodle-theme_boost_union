@@ -41,6 +41,8 @@ $string['always'] = 'Sempre';
 $string['auto'] = 'Automaticamente';
 $string['bycapability'] = 'Controlado por permissão';
 $string['nochange'] = 'Sem alteração';
+$string['show'] = 'Mostrar';
+$string['hide'] = 'Ocultar';
 $string['forguestsonly'] = 'Apenas para visitantes e usuários não autenticados';
 $string['showastext'] = 'Mostrar como texto';
 $string['showasbadge'] = 'Mostrar como distintivo (badge)';
@@ -1178,6 +1180,9 @@ $string['javascriptheading'] = 'JavaScript';
 $string['javascriptdisabledhint'] = 'Aviso de JavaScript desativado';
 $string['javascriptdisabledhint_desc'] = 'Com esta configuração, um aviso aparecerá no topo da página do Moodle se o JavaScript não estiver ativado. Isso é particularmente útil, pois vários recursos do Moodle não funcionam sem JavaScript.';
 $string['javascriptdisabledhinttext'] = 'O JavaScript está desativado no seu navegador.<br />Muitos recursos do Moodle não poderão ser usados ou parecerão quebrados.<br />Por favor, ative o JavaScript para aproveitar a experiência completa do Moodle.';
+$string['additionalhtmlheading'] = 'HTML adicional';
+$string['additionalhtmlfooterfilterssetting'] = 'Processar o HTML adicional do rodapé com os filtros';
+$string['additionalhtmlfooterfilterssetting_desc'] = 'Com esta configuração, você pode fazer com que o conteúdo da configuração do núcleo do Moodle \'Antes do fechamento de BODY\' na <a href="{$a->additionalhtmlurl}">página de configurações de HTML adicional</a> seja processado pelos filtros de texto do Moodle antes de ser adicionado à página.<br />Apesar do nome desta configuração, o conteúdo não é apenas adicionado de forma invisível ao final da página: ele é exibido no final do popover do rodapé (aberto pelo ícone de ponto de interrogação) tanto no Boost Union quanto no Boost do núcleo. Por isso, você pode usar esta configuração para exibir algum conteúdo visível aos seus usuários ali, como um texto curto ou uma lista de links. Se você ativar esta configuração, pode, por exemplo, usar o filtro de conteúdo multi-idioma para exibir esse conteúdo no idioma atual do usuário.<br />Mas, antes de ativar esta configuração, considere que existe uma forma muito melhor de exibir conteúdo visível no popover do rodapé: as configurações \'Conteúdo adicional no início do popover do rodapé\' e \'Conteúdo adicional no final do popover do rodapé\' na <a href="{$a->footerurl}">aba de configurações do rodapé</a> existem exatamente para isso. O conteúdo delas é exibido em seções separadas do popover do rodapé e é processado com os filtros de texto do Moodle de qualquer forma, sem mexer no código HTML e JavaScript bruto da configuração \'Antes do fechamento de BODY\'.<br />Se ainda assim quiser ativar esta configuração, saiba que o núcleo do Moodle processou esse conteúdo com os filtros de texto temporariamente em algumas versões do Moodle, mas removeu esse processamento novamente por causa de problemas. Por isso, esteja ciente das consequências: todos os filtros de texto ativados no seu site processarão o conteúdo inteiro, e não apenas o filtro de conteúdo multi-idioma. Como a configuração \'Antes do fechamento de BODY\' se destina principalmente a código HTML e JavaScript bruto, como código de análise ou de rastreamento, os filtros podem modificar esse código de forma inesperada e quebrá-lo. Por isso, ative esta configuração apenas se realmente precisar dela e teste bem o conteúdo do seu HTML adicional do rodapé depois.';
 
 // Settings: Content page.
 $string['configtitlecontent'] = 'Conteúdo';
@@ -1192,6 +1197,8 @@ $string['footnotesetting_desc'] = 'Tudo o que você adicionar a esta área de te
 // ... ... Setting: Page layouts for footnote.
 $string['footnotelayouts'] = 'Layouts de página para a nota de rodapé';
 $string['footnotelayouts_desc'] = 'Com esta configuração, você pode controlar em quais layouts de página a nota de rodapé é exibida. Se nenhum layout for selecionado, a nota de rodapé não será exibida em nenhum layout.';
+$string['footnotehideonprint'] = 'Ocultar a nota de rodapé na impressão';
+$string['footnotehideonprint_desc'] = 'Com esta configuração, você pode ocultar a nota de rodapé quando uma página é impressa. Isso pode ser útil se a nota de rodapé for bem grande ou se tiver apenas links que não ajudam no papel. A nota de rodapé continua sendo exibida na tela normalmente.';
 // ... Section: Footer.
 $string['footerheading'] = 'Rodapé';
 // ... ... Setting: Enable footer.
@@ -1239,6 +1246,11 @@ $string['footersuppressstandardfootercore_desc'] = 'Com esta configuração, voc
 $string['footersuppressstandardfooter'] = 'Suprimir exibição de rodapé pelo plugin \'{$a}\'';
 $string['footersuppressstandardfooter_desc'] = 'Com esta configuração, você pode suprimir totalmente a saída de rodapé pelo plugin \'{$a}\'. Os plugins (mesmo aqueles fornecidos com o núcleo do Moodle, mas tecnicamente plugins) podem adicionar conteúdo ao rodapé implementando um gancho (hook) ou função específica. Este plugin implementou esse gancho/função e pode adicionar conteúdo ao rodapé em determinadas circunstâncias.<br />Atenção: Devido à maneira como o recurso de supressão é implementado, a configuração pode não ter efeito antes do segundo carregamento de página após salvar.';
 $string['footersuppressstandardfooter_configoverride_desc'] = 'A saída de rodapé pelo plugin \'{$a}\' já está suprimida via <code>$CFG->hooks_callback_overrides</code> em seu arquivo <code>config.php</code>. Para tornar esta configuração configurável aqui, você precisa remover sua substituição no arquivo <code>config.php</code>.';
+$string['footerpopovercontentstartsetting'] = 'Conteúdo adicional no início do popover do rodapé';
+$string['footerpopovercontentendsetting'] = 'Conteúdo adicional no final do popover do rodapé';
+$string['footerpopovercontentsetting_desc'] = 'Tudo o que você adicionar a esta área de texto será exibido em uma seção separada {$a} todos os outros links e informações no popover do rodapé. Você pode usar esta configuração para adicionar qualquer conteúdo ao popover do rodapé, como um texto curto ou uma lista de links. O conteúdo é processado com os filtros de texto do Moodle, ou seja, você pode, por exemplo, usar o filtro de conteúdo multi-idioma para exibir o conteúdo no idioma atual do usuário.';
+$string['footerpopovercontentsetting_above'] = 'acima de';
+$string['footerpopovercontentsetting_below'] = 'abaixo de';
 
 // Settings: Static pages tab.
 $string['staticpagestab'] = 'Páginas estáticas';
@@ -1456,6 +1468,7 @@ $string['infobannerstartsetting'] = 'Data/hora de início do banner informativo 
 $string['infobannerstartsetting_desc'] = 'Com esta configuração, você define a partir de quando o banner informativo {$a->no} deve ser exibido. O horário configurado é interpretado como o horário do servidor, não o horário do usuário.';
 $string['infobannerendsetting'] = 'Data/hora de término do banner informativo {$a->no}';
 $string['infobannerendsetting_desc'] = 'Com esta configuração, você define até quando o banner informativo {$a->no} deve ser exibido. O horário configurado é interpretado como o horário do servidor, não o horário do usuário.';
+$string['infobannerendsetting_beforestart'] = 'A data/hora de término do banner informativo {$a->no} não pode ser anterior à sua data/hora de início. A data/hora de término não foi salva.';
 $string['infobannerpositionsetting'] = 'Posição do banner informativo {$a->no} em relação ao cabeçalho';
 $string['infobannerpositionsetting_desc'] = 'Com esta configuração, você define onde o banner informativo {$a->no} deve ser exibido em relação ao cabeçalho/título da página. Por padrão, o banner é exibido acima do cabeçalho. No entanto, você pode optar por exibi-lo abaixo do cabeçalho. Na página de login, esta configuração não tem efeito pois não há cabeçalho de página.';
 $string['infobannerpositionabove'] = 'Acima do cabeçalho da página';
@@ -1796,6 +1809,10 @@ $string['flavoursfavicon'] = 'Favicon';
 $string['flavoursfavicon_help'] = 'Com esta configuração, o flavour sobreporá o favicon configurado na aparência do Boost Union.';
 $string['flavoursfootnote'] = 'Nota de rodapé';
 $string['flavoursfootnote_help'] = 'Com esta configuração, o flavour sobreporá a nota de rodapé configurada no conteúdo do Boost Union.';
+$string['flavoursfooterpopovercontent'] = 'Conteúdo adicional no {$a} do popover do rodapé';
+$string['flavoursfooterpopovercontent_help'] = 'Com esta configuração, o flavour sobreporá o conteúdo adicional no {$a} do popover do rodapé configurado nas configurações de conteúdo do Boost Union.';
+$string['flavoursfooterpopovercontent_beginning'] = 'início';
+$string['flavoursfooterpopovercontent_end'] = 'final';
 $string['flavoursflavours'] = 'Flavours (Variantes)';
 $string['flavoursgeneralsettings'] = 'Configurações gerais';
 $string['flavoursincludesubcategories'] = 'Incluir subcategorias';
@@ -2066,6 +2083,7 @@ $string['smartmenusmenuitemtypedynamiccourses'] = 'Cursos dinâmicos';
 $string['smartmenusmenuitemtypeheading'] = 'Cabeçalho';
 $string['smartmenusmenuitemtypedivider'] = 'Divisor';
 $string['smartmenusmenuitemtypemailto'] = 'Link de e-mail (Mailto)';
+$string['smartmenusmenuitemtypemailtowithplaceholders'] = 'Link de e-mail (Mailto, com marcadores)';
 $string['smartmenusmenuitemtypestatic'] = 'Estático';
 $string['smartmenusmenuitemtypestaticwithplaceholders'] = 'Estático (com marcadores)';
 $string['smartmenusmenuitemtypeheadingwithplaceholders'] = 'Cabeçalho (com marcadores)';
@@ -2190,9 +2208,14 @@ $string['recommendation_footnoteloginpagesidebyside_details'] = 'Na disposição
 $string['recommendation_mwpextension_title'] = 'Extensão Boost Union MWP';
 $string['recommendation_mwpextension_summary'] = 'A extensão Boost Union MWP deve ser instalada ao executar no Moodle Workplace™.';
 $string['recommendation_mwpextension_description'] = 'O Boost Union detectou que esta instância do Moodle está executando o Moodle Workplace™, pois o plugin tool_tenant está instalado. No entanto, a extensão Boost Union MWP não está instalada. Sem esta extensão, o Boost Union não terá suporte a tenants e widgets essenciais do Moodle Workplace™.<br /><br />Existe a edição Boost Union MWP que oferece suporte total ao Moodle Workplace™ e é mantida pelo co-mantenedor bdecent. Saiba mais na <a href="https://bdecent.de/union" target="_blank">página do produto bdecent</a>.';
+$string['privacy:flavourspurgesessioncache'] = 'O flavour em cache que se aplica ao usuário será determinado novamente no próximo carregamento de página, pois o usuário foi adicionado a ou removido de um coorte usado por um flavour.';
+$string['privacy:infobannerdismissed'] = 'O usuário dispensou o banner informativo {$a}.';
+$string['privacy:menupurgesessioncache'] = 'Os menus inteligentes em cache do usuário serão montados novamente no próximo carregamento de página, pois os papéis, as conclusões de curso, o perfil ou o idioma da sessão do usuário mudaram.';
+$string['privacy:metadata:preference:flavourspurgesessioncache'] = 'Um indicador para limpar o cache de flavours do usuário no próximo carregamento de página depois que o usuário foi adicionado a ou removido de um coorte usado por um flavour.';
+$string['privacy:metadata:preference:infobannerdismissed'] = 'A preferência do usuário de ocultar um banner informativo dispensável depois que ele o dispensou.';
+$string['privacy:metadata:preference:menupurgesessioncache'] = 'Um indicador para limpar o cache de menus inteligentes do usuário no próximo carregamento de página depois que os papéis, as conclusões de curso, o perfil ou o idioma da sessão do usuário mudaram.';
 
 // Privacy API.
-$string['privacy:metadata'] = 'O tema Boost Union não armazena dados pessoais sobre nenhum usuário.';
 
 // Capabilities.
 $string['boost_union:configure'] = 'Configurar o tema como não-administrador';
@@ -2243,6 +2266,7 @@ $string['task_purgecache'] = 'Purgar cache do tema';
 
 // Checks API: Recommendations.
 $string['checkrecommendations'] = 'Recomendações do Boost Union';
+$string['checkrecommendationsinfo'] = 'Pelo menos uma recomendação do Boost Union precisa de atenção. No entanto, como o Boost Union não é o tema ativo deste site, isto é informado apenas como informação.';
 $string['checkrecommendationsok'] = 'Nenhuma recomendação do Boost Union precisa de atenção no momento.';
 $string['checkrecommendationswarning'] = 'Pelo menos uma recomendação do Boost Union precisa de atenção.';
 $string['checkrecommendationsdetails'] = 'Revise as recomendações na página de <a href="{$a->url}">Recomendações</a>.';

@@ -4,8 +4,15 @@ moodle-theme_boost_union
 Changes
 -------
 
-### Unreleased
+### v5.2-r18
 
+* 2026-12-05 - Upstream change: Adopt changes from MDL-90119 to stop the arrow keys from sliding through all submenus of the user menu and of the smart menus in the main navigation and the menu bar, as their carousels still used Bootstrap 4 data attributes which are ignored by Bootstrap 5, resolves #1440.
+               Please note: On Moodle 5.2, only the data attributes are adopted. In the user menu, the arrow keys open and close the submenus as provided by Moodle core 5.2.6 and newer, but they do not open the third level of the smart menus, and the focus gets lost when returning from the third level to the main level of the user menu. In the main navigation and the menu bar, the third level of the smart menus is still opened with Enter only. The full keyboard navigation through all levels of the smart menus is available in Boost Union for Moodle 5.3.
+* 2026-12-02 - Bugfix: The title and aria-label of the icon of a smart menu item showed the placeholders of the item title unreplaced, resolves #1463.
+* 2026-12-02 - Bugfix: The activity icon in the course index did not get any color for activities which were completed with a passing grade if the completion indication was configured to be shown as icon color.
+* 2026-12-02 - Bugfix: The activity icon in the course index kept the color of its previous completion state until the next page load if the completion indication was configured to be shown as icon color and an activity was set back to incomplete.
+* 2026-12-02 - Bugfix: The 'Collapse all / Expand all' control in the course index did not work if the course contained an (empty) subsection and the completion indication was configured to be shown at the end of the line or as icon color, resolves #998
+* 2026-11-29 - Bugfix: The dropdowns of Moodle core menus (like the custom menu) and the "More" menu were limited in width and their items wrapped as soon as smart menus were used, as the smart menu dropdown styles were applied to them as well, resolves #883.
 * 2026-11-29 - Bugfix: Smart menu items of type 'Dynamic courses' listed the site home course (named like the site) as a course if it matched the configured conditions (e.g. with the date range 'Present'), resolves #958
 
 ### v5.2-r17

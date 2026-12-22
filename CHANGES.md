@@ -6,6 +6,25 @@ Changes
 
 ### Unreleased
 
+* 2026-12-20 - Cleanup: Remove the stored value of the recentlyaccesseditemstintenabled setting which was left behind when the setting was removed for Moodle 5.0, resolves #1548.
+* 2026-12-18 - Bugfix: The course category breadcrumbs were shown twice (completely or partly) in the course header if the Moodle core navigation setting "Show my course categories" was enabled and the user was enrolled in the course or in another course in one of its parent categories (regression from #704), resolves #1544.
+* 2026-12-16 - Bugfix: The Bootstrap color for "danger" of a flavour was also used for all calendar event colors and for the calendar icons color on pages where the flavour applied, resolves #1540.
+* 2026-12-17 - Tests: Override the Moodle core Behat step which picks an item from an autocomplete list to scroll the autocomplete field into view first, as the step failed if the suggestion was outside of the viewport since MDL-84646. This is a workaround until MDL-91003 is fixed in Moodle core, resolves #1542.
+* 2026-12-14 - Bugfix: The login container was wider than the screen and was cut on small screens when the legacy login page arrangement was used, most notably on the signup page and the forgot password page. In addition to that, the padding of the login container is reduced on very small screens now to leave more space for the forms, resolves #865.
+* 2026-12-13 - Bugfix: The enrolment icons and the course progress bar did not work well together in the course listing on site home and the category index pages as the icons were squeezed between the progress bar and the percentage text. Now the progress bar takes the full width and the percentage text and the enrolment icons are shown on one line below it, resolves #1131.
+* 2026-12-13 - Glitch: The static cache for the overridden favicon, logo and compact logo in the renderer did not remember a negative result, so the check for a flavour or MWP tenant branding override was repeated with every call. The static cache for the flavour record which is used during the SCSS generation did not remember a missing flavour either and was not keyed by the flavour ID, resolves #1534.
+* 2026-12-13 - Glitch: The (non-compact) logo of a flavour could not be served as the logo URL lacked the size path segment which is expected when the file is served, resolves #1532.
+* 2026-12-13 - Improvement: Use Boost Union's own strings for the logo and compact logo labels in the flavour edit form and fix the help text of the compact logo there, resolves #1530.
+
+### v5.2-r19
+
+* 2026-12-13 - Bugfix: Moodle Workplace™ was not detected if the admin directory of the Moodle instance had been renamed with $CFG->admin
+* 2026-12-11 - Feature: Use the image picker element of the companion plugin tool_imagepicker (if it is installed) for the course header image in the course settings to allow teachers to crop the image, add a recommendation to install tool_imagepicker, resolves #1395
+* 2026-12-12 - Bugfix: The round background of the completion icon of the current page item in the course index was stretched to an oval when the course index activity type icons were enabled (regression from #1340), resolves #1524
+* 2026-12-11 - Bugfix: The course header image, the course overview fallback image and the advertisement tile and slider background images were not updated in the browser after they were replaced by a file with the same name as the browser kept showing the cached old image, resolves #1404
+* 2026-12-10 - Bugfix: Show the sticky footer of Moodle core (and the drawer toggles and footer buttons above it) above the smart menu bottom bar on small screens instead of behind it, resolves #438.
+* 2026-12-05 - Bugfix: Position and size all page elements below the navbar (drawers, message drawer, sticky headers, popovers and editor dialogs) correctly when the smart menu menu bar is shown, and verify this with Behat tests, resolves #816, #817, #870, #879, #899, #957, #1078, #1109.
+* 2026-12-11 - Bugfix: The recommendation details modal escaped HTML in recommendation descriptions, so line breaks and links (e.g. in the MWP extension recommendation) were shown as raw markup, resolves #1526.
 * 2026-12-08 - Bugfix: Pages with the maintenance layout (e.g. the "New settings" page during an upgrade) missed the end-of-body JavaScript, so colour pickers kept spinning there, resolves #1521.
 
 ### v5.2-r18

@@ -27,6 +27,7 @@ require_once(__DIR__ . '/../../../../lib/behat/behat_base.php');
 use Behat\Mink\Exception\ExpectationException;
 use Behat\Mink\Exception\DriverException;
 use Behat\Mink\Exception\ElementNotFoundException;
+use Moodle\BehatExtension\Exception\SkippedException;
 
 /**
  * Class behat_theme_boost_union_base_general
@@ -36,6 +37,9 @@ use Behat\Mink\Exception\ElementNotFoundException;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class behat_theme_boost_union_base_general extends behat_base {
+    /** @var bool Whether the current scenario has simulated the companion plugin tool_imagepicker to be not installed. */
+    protected bool $toolimagepickersimulated = false;
+
     /**
      * Checks if the given DOM element has the given computed style.
      *
@@ -104,7 +108,9 @@ class behat_theme_boost_union_base_general extends behat_base {
         $urlmatches = [];
         preg_match('/url\(["\']?(.*?)["\']?\)/', $computedstyle, $urlmatches);
         $urlfromjs = $urlmatches[1];
-        $basenamefromjs = basename($urlfromjs);
+        // Strip the query string (like the 'rev' parameter which is added for cache busting) from the URL
+        // before the file name is picked.
+        $basenamefromjs = basename(parse_url($urlfromjs, PHP_URL_PATH));
         if ($basenamefromjs != $filename) {
             throw new ExpectationException(
                 'The \'' . $selector . '\' DOM element does not have a background image with the file ' .
@@ -762,5 +768,201 @@ class behat_theme_boost_union_base_general extends behat_base {
                 $this->getSession()
             );
         }
+    }
+
+    /**
+     * Simulate that the companion plugin tool_imagepicker is installed or not installed.
+     *
+     * Boost Union has only a soft dependency to tool_imagepicker and behaves differently depending on the fact if the
+     * companion plugin is there or not. As a Behat run cannot install or uninstall a plugin on the fly, this step overrides
+     * what theme_boost_union_is_imagepicker_available() reports. That way, a scenario can cover the behaviour without
+     * tool_imagepicker regardless of the fact if tool_imagepicker is really present in the Behat installation or not.
+     *
+     * The opposite is not possible: The image picker element cannot be faked without the plugin. The 'installed' state
+     * therefore just verifies that the plugin is really installed and skips the scenario otherwise.
+     *
+     * @Given /^tool_imagepicker is simulated to be "(?P<state_string>installed|not installed)"$/
+     * @param string $state Either 'installed' or 'not installed'.
+     */
+    public function tool_imagepicker_is_simulated_to_be(string $state): void {
+        global $CFG;
+
+        // Require the theme library (for the image picker helper function).
+        require_once($CFG->dirroot . '/theme/boost_union/lib.php');
+
+        switch ($state) {
+            case 'installed':
+                // Make sure that a previous step within the same scenario has not simulated the opposite.
+                unset_config('theme_boost_union_toolimagepickernotinstalled');
+                // The plugin has to be really there for this state.
+                if (!theme_boost_union_is_imagepicker_available()) {
+                    throw new SkippedException('The companion plugin tool_imagepicker is not installed, ' .
+                            'but this scenario requires it.');
+                }
+                break;
+            case 'not installed':
+                // Set the switch which Boost Union evaluates.
+                set_config('theme_boost_union_toolimagepickernotinstalled', 1);
+                // Remember that this scenario has to be cleaned up afterwards.
+                $this->toolimagepickersimulated = true;
+                break;
+            default:
+                throw new \coding_exception('The state "' . $state . '" is unknown, ' .
+                        'it has to be either "installed" or "not installed".');
+        }
+    }
+
+    /**
+     * Checks if the top edge of the given DOM element has the given distance to the top edge of the viewport.
+     * The DOM element has to be visible. As elements like the drawers are moved into place with a transition,
+     * the check is repeated for a short time until it passes.
+     *
+     * @Then DOM element :arg1 should be placed :arg2 pixels below the top edge of the viewport
+     * @param string $selector
+     * @param string $distance
+     * @throws ExpectationException
+     */
+    public function dom_element_should_be_placed_below_viewport_top($selector, $distance) {
+        $script = "
+            return (function() {
+                const el = document.querySelector('$selector');
+                if (!el) {
+                    return null;
+                }
+                const rect = el.getBoundingClientRect();
+                const style = window.getComputedStyle(el);
+                if (rect.width === 0 || rect.height === 0 || style.visibility === 'hidden' || style.display === 'none') {
+                    return null;
+                }
+                return rect.top;
+            })();";
+
+        // Repeat the check for up to 3 seconds.
+        $actualdistance = null;
+        for ($i = 0; $i < 15; $i++) {
+            $actualdistance = $this->evaluate_script($script);
+            // Allow a deviation of 1px for rounding differences.
+            if ($actualdistance !== null && abs($actualdistance - (float) $distance) <= 1) {
+                return;
+            }
+            usleep(200000);
+        }
+
+        if ($actualdistance === null) {
+            throw new ExpectationException(
+                'The DOM element \'' . $selector . '\' was not found or is not visible.',
+                $this->getSession()
+            );
+        }
+        throw new ExpectationException(
+            'The DOM element \'' . $selector . '\' is not placed ' . $distance . 'px below the top edge of the viewport,
+            it is placed ' . $actualdistance . 'px below it.',
+            $this->getSession()
+        );
+    }
+
+    /**
+     * Checks if the given DOM element ends within the viewport, i.e. if its bottom edge is not placed below the
+     * bottom edge of the viewport. The DOM element has to be visible. As elements like the drawers are moved into
+     * place with a transition, the check is repeated for a short time until it passes.
+     *
+     * @Then DOM element :arg1 should not exceed the bottom edge of the viewport
+     * @param string $selector
+     * @throws ExpectationException
+     */
+    public function dom_element_should_not_exceed_viewport_bottom($selector) {
+        $script = "
+            return (function() {
+                const el = document.querySelector('$selector');
+                if (!el) {
+                    return null;
+                }
+                const rect = el.getBoundingClientRect();
+                const style = window.getComputedStyle(el);
+                if (rect.width === 0 || rect.height === 0 || style.visibility === 'hidden' || style.display === 'none') {
+                    return null;
+                }
+                return rect.bottom - window.innerHeight;
+            })();";
+
+        // Repeat the check for up to 3 seconds.
+        $excess = null;
+        for ($i = 0; $i < 15; $i++) {
+            $excess = $this->evaluate_script($script);
+            // Allow a deviation of 1px for rounding differences.
+            if ($excess !== null && $excess <= 1) {
+                return;
+            }
+            usleep(200000);
+        }
+
+        if ($excess === null) {
+            throw new ExpectationException(
+                'The DOM element \'' . $selector . '\' was not found or is not visible.',
+                $this->getSession()
+            );
+        }
+        throw new ExpectationException(
+            'The DOM element \'' . $selector . '\' exceeds the bottom edge of the viewport by ' . $excess . 'px.',
+            $this->getSession()
+        );
+    }
+
+    /**
+     * Checks if a PHP debugging message which is placed directly at the top of the body has the given distance to the
+     * top edge of the viewport.
+     *
+     * A real debugging message cannot be used here as Behat lets every step fail as soon as a debugging message is
+     * found on the page. Thus, this step adds a debugging message element (with the markup which debugging() outputs
+     * before the page itself) to the page, measures its position and removes it again.
+     *
+     * @Then a debugging message at the top of the page should be placed :arg1 pixels below the top edge of the viewport
+     * @param string $distance
+     * @throws ExpectationException
+     */
+    public function debugging_message_should_be_placed_below_viewport_top($distance) {
+        $script = "
+            return (function() {
+                const el = document.createElement('div');
+                el.className = 'notifytiny debuggingmessage';
+                el.textContent = 'Debugging message';
+                document.body.insertBefore(el, document.body.firstChild);
+                const top = el.getBoundingClientRect().top + window.scrollY;
+                el.remove();
+                return top;
+            })();";
+        $actualdistance = $this->evaluate_script($script);
+
+        // Allow a deviation of 1px for rounding differences.
+        if (abs($actualdistance - (float) $distance) > 1) {
+            throw new ExpectationException(
+                'A debugging message at the top of the page is not placed ' . $distance . 'px below the top edge of the
+                viewport, it is placed ' . $actualdistance . 'px below it.',
+                $this->getSession()
+            );
+        }
+    }
+
+    /**
+     * Remove the tool_imagepicker simulation after a scenario which has used it.
+     *
+     * The simulation switch is stored in the site configuration, i.e. it outlives the scenario which has set it.
+     * Behat resets the database between the scenarios, but that reset writes to the database directly and does not
+     * invalidate the configuration cache, so the switch would keep its effect for the rest of the Behat run and would
+     * make all following scenarios (and even the following feature files) believe in the simulated state. Removing the
+     * switch with unset_config() drops it from the database and from the cache and thus really ends the simulation.
+     *
+     * @AfterScenario @theme_boost_union
+     */
+    public function remove_the_tool_imagepicker_simulation(): void {
+        // There is nothing to clean up if the scenario has not simulated anything.
+        if ($this->toolimagepickersimulated != true) {
+            return;
+        }
+
+        // Remove the simulation switch.
+        unset_config('theme_boost_union_toolimagepickernotinstalled');
+
+        $this->toolimagepickersimulated = false;
     }
 }
